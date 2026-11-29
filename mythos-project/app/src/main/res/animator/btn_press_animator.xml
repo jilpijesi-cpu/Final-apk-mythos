@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <set>
+            <objectAnimator
+                android:propertyName="scaleX"
+                android:duration="70"
+                android:valueTo="0.93"
+                android:valueType="floatType"
+                android:interpolator="@android:interpolator/decelerate_quad" />
+            <objectAnimator
+                android:propertyName="scaleY"
+                android:duration="70"
+                android:valueTo="0.93"
+                android:valueType="floatType"
+                android:interpolator="@android:interpolator/decelerate_quad" />
+            <objectAnimator
+                android:propertyName="translationY"
+                android:duration="70"
+                android:valueTo="4"
+                android:valueType="floatType"
+                android:interpolator="@android:interpolator/decelerate_quad" />
+        </set>
+    </item>
+    <item>
+        <set>
+            <objectAnimator
+                android:propertyName="scaleX"
+                android:duration="150"
+                android:valueTo="1.0"
+                android:valueType="floatType"
+                android:interpolator="@android:interpolator/overshoot" />
+            <objectAnimator
+                android:propertyName="scaleY"
+                android:duration="150"
+                android:valueTo="1.0"
+                android:valueType="floatType"
+                android:interpolator="@android:interpolator/overshoot" />
+            <objectAnimator
+                android:propertyName="translationY"
+                android:duration="150"
+                android:valueTo="0"
+                android:valueType="floatType"
+                android:interpolator="@android:interpolator/overshoot" />
+        </set>
+    </item>
+</selector>

@@ -1,0 +1,9 @@
+87069403c75907124ea7e0e70936840643475c3e1495faf214fad8c711febac3  ./ATURAN.md
+6c5fa04e64368528dba9a14a57afc8e7278fa9deb57fae358037ae60cec6ad7c  ./INDEKS.md
+e956a4ff02a79b66fea6a09109e0267481ffc92c371c20442ab32887da198d69  ./panduan/PANDUAN_ALAT.md
+cd438124c407bce1f3b01db9f92515f156fe759b0c1740bad4feeac1da562ff5  ./panduan/SANDBOX.md
+b96b956d2e5d01252b291b4f91e92a6ac3dfeca0b0d77fe7949073a2a078bdfa  ./skrip/buat-keystore.sh
+f4cde33652ae3b693b0a0febe06cacd4cd0ce828f6c548372655acc5597b419d  ./skrip/build-github.sh
+6a4894eb161b621bd8cbfdd6e804c5cf3ab020f95bc767577dc08c44a078af6d  ./skrip/kita-cek.sh
+0b082b5284d614ba9b214c0e9b6294b5ebafba05abceee4b055b889648e2991d  ./templat/build-apk.yml
+880a9219dff35c6652727b78331931c07ad61f19635ae98ee3c4dc313ca37b70  ./templat/keystore.properties.example

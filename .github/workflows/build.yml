@@ -1,0 +1,80 @@
+name: Build Mythos APK
+
+on:
+  push:
+    branches: ['mythos/**']
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: mythos-project
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-35 build-tools;35.0.0 platform-tools'
+
+      - name: Setup Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Prepare local.properties
+        run: |
+          SDK_DIR="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+          echo "sdk.dir=$SDK_DIR" > local.properties
+
+      - name: Build unsigned, unit tests, and Kover coverage
+        run: |
+          gradle clean \
+            testDebugUnitTest \
+            koverXmlReport \
+            koverVerify \
+            assembleDebug assembleRelease \
+            -PallowUnsigned=true \
+            --no-daemon
+
+      - name: Verify APK outputs and assets/mythos-source.zip
+        run: |
+          set -euo pipefail
+          ls -la app/build/outputs/apk/debug/*.apk
+          ls -la app/build/outputs/apk/release/*.apk
+          for APK in app/build/outputs/apk/debug/*.apk app/build/outputs/apk/release/*.apk; do
+            echo "Checking $APK..."
+            unzip -l "$APK" | grep -q 'assets/mythos-source.zip'
+          done
+          if [ -f app/build/reports/kover/report.xml ]; then
+            python3 -c '
+          import xml.etree.ElementTree as ET
+          root = ET.parse("app/build/reports/kover/report.xml").getroot()
+          for c in root.findall("counter"):
+              if c.attrib.get("type") == "LINE":
+                  cov = int(c.attrib["covered"])
+                  mis = int(c.attrib["missed"])
+                  tot = cov + mis
+                  pct = (cov * 100.0 / tot) if tot else 0.0
+                  print(f"Kover LINE coverage: {cov}/{tot} ({pct:.2f}%)")
+          '
+          fi
+
+      - name: Upload APK artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: mythos-unsigned-apks
+          path: |
+            mythos-project/app/build/outputs/apk/debug/*.apk
+            mythos-project/app/build/outputs/apk/release/*.apk
