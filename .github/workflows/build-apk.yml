@@ -29,8 +29,8 @@ jobs:
       - name: Pasang dependensi
         run: pnpm install --frozen-lockfile || pnpm install --no-frozen-lockfile
 
-      - name: Tambahkan dependensi NativeWind
-        run: pnpm add react-native-css-interop
+      - name: Tambahkan dependensi yang hilang
+        run: pnpm add babel-preset-expo react-native-css-interop
 
       - name: Buat proyek Android native
         run: npx expo prebuild -p android --no-install --clean
