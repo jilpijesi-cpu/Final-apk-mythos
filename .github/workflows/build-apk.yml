@@ -26,11 +26,20 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Pasang dependensi
-        run: pnpm install --frozen-lockfile || pnpm install --no-frozen-lockfile
+      - name: Suntik dependensi yang hilang
+        run: |
+          node -e "
+          const fs = require('fs');
+          const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          pkg.devDependencies = pkg.devDependencies || {};
+          pkg.devDependencies['babel-preset-expo'] = '~57.0.24';
+          pkg.devDependencies['@babel/core'] = '^7.20.0';
+          pkg.devDependencies['react-native-css-interop'] = 'latest';
+          fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2));
+          "
 
-      - name: Tambahkan dependensi yang hilang
-        run: pnpm add babel-preset-expo react-native-css-interop
+      - name: Pasang dependensi
+        run: pnpm install --no-frozen-lockfile
 
       - name: Buat proyek Android native
         run: npx expo prebuild -p android --no-install --clean
