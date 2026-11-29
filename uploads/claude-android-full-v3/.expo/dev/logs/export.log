@@ -1,0 +1,8 @@
+{"_e":"root:init","_t":1795995766898,"format":"v0-jsonl","version":"57.0.35"}
+{"_e":"env:mode","_t":1795995767284,"nodeEnv":"production","babelEnv":"production","mode":"production"}
+{"_e":"env:load","_t":1795995767285,"mode":"production","files":[],"env":{}}
+{"_e":"devserver:start","_t":1795995767436,"mode":"production","web":true,"baseUrl":"","asyncRoutes":false,"routerRoot":"../../../app","serverComponents":false,"serverActions":false,"serverRendering":true,"apiRoutes":false,"exporting":true}
+{"_e":"metro:config","_t":1795995767703,"serverRoot":"../../..","projectRoot":"../../..","exporting":true,"flags":{"autolinkingModuleResolution":false,"serverActions":false,"serverComponents":false,"reactCompiler":true,"optimizeGraph":false,"treeshaking":false,"logbox":false}}
+{"_e":"metro:instantiate","_t":1795995767841,"atlas":false,"workers":1,"host":null,"port":null}
+{"_e":"metro:bundling:started","_t":1795995768247,"id":"1","platform":"android","environment":null,"entry":"node_modules/expo-router/entry.js"}
+{"_e":"metro:bundling:done","_t":1795995821566,"id":"1","total":1869,"ms":53318.149647}
