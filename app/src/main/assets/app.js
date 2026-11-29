@@ -15,6 +15,17 @@
     if (d.toDateString() === y.toDateString()) return 'Yesterday';
     return d.toLocaleDateString(undefined, {month:'short', day:'numeric'});
   };
+  const detectProvider = key => {
+    if (!key) return { name: 'None (Local Demo)', type: 'none' };
+    if (key.startsWith('sk-ant-')) return { name: 'Anthropic (Claude)', type: 'anthropic' };
+    if (key.startsWith('sk-or-v1-')) return { name: 'OpenRouter', type: 'openrouter' };
+    if (key.startsWith('gsk_')) return { name: 'Groq', type: 'groq' };
+    if (key.startsWith('AIza')) return { name: 'Google Gemini', type: 'gemini' };
+    if (key.startsWith('pplx-')) return { name: 'Perplexity', type: 'perplexity' };
+    if (key.startsWith('ds-')) return { name: 'DeepSeek', type: 'deepseek' };
+    if (key.startsWith('sk-') || key.startsWith('sk-proj-')) return { name: 'OpenAI', type: 'openai' };
+    return { name: 'OpenAI Compatible / Custom', type: 'openai' };
+  };
 
   const paths = {
     plus:'<path d="M12 5v14M5 12h14"/>', search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
@@ -178,39 +189,84 @@
 
     const apiKey = state.settings.apiKey?.trim();
     if (apiKey) {
-      const messagesPayload = chat.messages.map(m => ({
-        role: m.role === 'user' ? 'user' : 'assistant',
-        content: m.text
-      }));
-      fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-api-key': apiKey,
-          'anthropic-version': '2023-06-01',
-          'anthropic-dangerous-direct-browser-access': 'true'
-        },
-        body: JSON.stringify({
+      const provider = detectProvider(apiKey);
+      let fetchUrl = '';
+      let fetchHeaders = { 'Content-Type': 'application/json' };
+      let fetchBody = {};
+
+      if (provider.type === 'anthropic') {
+        fetchUrl = 'https://api.anthropic.com/v1/messages';
+        fetchHeaders['x-api-key'] = apiKey;
+        fetchHeaders['anthropic-version'] = '2023-06-01';
+        fetchHeaders['anthropic-dangerous-direct-browser-access'] = 'true';
+        fetchBody = {
           model: state.model.includes('Opus') ? 'claude-3-5-opus-20241022' : state.model.includes('Haiku') ? 'claude-3-5-haiku-20241022' : 'claude-3-5-sonnet-20241022',
           max_tokens: 4000,
-          messages: messagesPayload
-        })
+          messages: chat.messages.map(m => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text }))
+        };
+      } else if (provider.type === 'gemini') {
+        fetchUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
+        const contents = chat.messages.map(m => ({
+          role: m.role === 'user' ? 'user' : 'model',
+          parts: [{ text: m.text }]
+        }));
+        fetchBody = { contents };
+      } else {
+        if (provider.type === 'openrouter') {
+          fetchUrl = 'https://openrouter.ai/api/v1/chat/completions';
+          fetchHeaders['HTTP-Referer'] = window.location.origin;
+          fetchHeaders['X-Title'] = 'Claude PWA Replica';
+        } else if (provider.type === 'groq') {
+          fetchUrl = 'https://api.groq.com/openai/v1/chat/completions';
+        } else if (provider.type === 'deepseek') {
+          fetchUrl = 'https://api.deepseek.com/chat/completions';
+        } else if (provider.type === 'perplexity') {
+          fetchUrl = 'https://api.perplexity.ai/chat/completions';
+        } else {
+          fetchUrl = 'https://api.openai.com/v1/chat/completions';
+        }
+        fetchHeaders['Authorization'] = `Bearer ${apiKey}`;
+        
+        let modelName = 'gpt-4o';
+        if (provider.type === 'groq') modelName = 'llama-3.3-70b-versatile';
+        else if (provider.type === 'deepseek') modelName = 'deepseek-chat';
+        else if (provider.type === 'perplexity') modelName = 'sonar';
+        else if (provider.type === 'openrouter') modelName = 'anthropic/claude-3.5-sonnet';
+
+        fetchBody = {
+          model: modelName,
+          messages: chat.messages.map(m => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text })),
+          max_tokens: 4000
+        };
+      }
+
+      fetch(fetchUrl, {
+        method: 'POST',
+        headers: fetchHeaders,
+        body: JSON.stringify(fetchBody)
       })
       .then(res => {
         if (!res.ok) {
-          return res.json().then(err => { throw new Error(err.error?.message || `API error ${res.status}`); });
+          return res.json().then(err => { throw new Error(err.error?.message || err.message || `API error ${res.status}`); }).catch(() => { throw new Error(`API error ${res.status}`); });
         }
         return res.json();
       })
       .then(data => {
-        const replyText = data.content?.[0]?.text || 'No response from API.';
+        let replyText = 'No response from API.';
+        if (provider.type === 'anthropic') {
+          replyText = data.content?.[0]?.text || 'No response from API.';
+        } else if (provider.type === 'gemini') {
+          replyText = data.candidates?.[0]?.content?.parts?.[0]?.text || 'No response from API.';
+        } else {
+          replyText = data.choices?.[0]?.message?.content || 'No response from API.';
+        }
         const active = getActiveChat(); if (!active || active.id !== chat.id) return;
         active.messages.push({role:'assistant', text:replyText, createdAt:Date.now()});
         active.updatedAt = Date.now(); persist(); render();
       })
       .catch(err => {
         const active = getActiveChat(); if (!active || active.id !== chat.id) return;
-        active.messages.push({role:'assistant', text:`**API Error:** ${err.message}\n\nPlease check your API key in Settings.`, createdAt:Date.now()});
+        active.messages.push({role:'assistant', text:`**API Error (${provider.name}):** ${err.message}\n\nPlease check your API key in Settings.`, createdAt:Date.now()});
         active.updatedAt = Date.now(); persist(); render();
       });
     } else {
@@ -316,12 +372,15 @@
   }
   function settingsSectionMarkup(section) {
     const rows = (items) => items.map(item=>`<div class="setting-row"><div class="setting-copy"><strong>${item.title}</strong><small>${item.desc}</small></div>${item.control}</div>`).join('');
-    if (section==='account') return `<h2>Account</h2><p>Personal information and subscription details.</p>${rows([
-      {title:'API Key',desc:'Enter your Anthropic API key to enable AI features.',control:`<input type="password" class="setting-input" id="apiKeyInput" value="${esc(state.settings.apiKey)}" placeholder="sk-ant-...">`},
-      {title:'Signed in as',desc:'This reconstruction uses a local demo profile.',control:'<span class="badge-text">Local account</span>'},
-      {title:'Plan',desc:'The original app provides plan and billing management.',control:'<button class="secondary-btn" data-account-action="plan">View plans</button>'},
-      {title:'Sign out',desc:'Clear the local demo profile and saved conversations.',control:'<button class="danger-btn" id="localReset">Reset local data</button>'}
-    ])}`;
+    if (section==='account') {
+      const provider = detectProvider(state.settings.apiKey);
+      return `<h2>Account</h2><p>Personal information and subscription details.</p>${rows([
+        {title:'API Key & Provider',desc:`Enter any AI provider API key. Detected provider: <strong id="providerBadge" style="color:var(--accent-color, #cc785c)">${esc(provider.name)}</strong>`,control:`<input type="password" class="setting-input" id="apiKeyInput" value="${esc(state.settings.apiKey)}" placeholder="sk-... or AIza... or gsk_...">`},
+        {title:'Signed in as',desc:'This reconstruction uses a local demo profile.',control:'<span class="badge-text">Local account</span>'},
+        {title:'Plan',desc:'The original app provides plan and billing management.',control:'<button class="secondary-btn" data-account-action="plan">View plans</button>'},
+        {title:'Sign out',desc:'Clear the local demo profile and saved conversations.',control:'<button class="danger-btn" id="localReset">Reset local data</button>'}
+      ])}`;
+    }
     if (section==='capabilities') return `<h2>Capabilities</h2><p>Choose which features are available during conversations.</p>${rows([
       {title:'Web search',desc:'Allow the assistant to look up current information. Requires a connected service.',control:toggleButton('webSearch')},
       {title:'Extended thinking',desc:'Use more time for complex problems. Simulated in this local build.',control:toggleButton('extendedThinking')},
@@ -358,7 +417,15 @@
   function toggleButton(key) { return `<button class="toggle ${state.settings[key]?'on':''}" data-toggle-setting="${key}" aria-label="Toggle ${key}"><span></span></button>`; }
   function bindSettingsControls() {
     $$('[data-toggle-setting]').forEach(btn=>btn.addEventListener('click',()=>{const key=btn.dataset.toggleSetting;state.settings[key]=!state.settings[key];persist();renderSettings();}));
-    $('#apiKeyInput')?.addEventListener('input',e=>{state.settings.apiKey=e.target.value.trim();persist();});
+    $('#apiKeyInput')?.addEventListener('input',e=>{
+      state.settings.apiKey=e.target.value.trim();
+      persist();
+      const badge = $('#providerBadge');
+      if (badge) {
+        const p = detectProvider(state.settings.apiKey);
+        badge.textContent = p.name;
+      }
+    });
     $('#themeSelect')?.addEventListener('change',e=>{setTheme(e.target.value);renderSettings();});
     $('#localReset')?.addEventListener('click',()=>{ showModal('Reset local data?',`<p>This removes chats, projects, and preferences saved by this demo in this browser.</p>`,`<button class="secondary-btn" data-modal-close>Cancel</button><button class="danger-btn" id="confirmReset">Reset</button>`); $('#confirmReset').addEventListener('click',()=>{localStorage.removeItem(STORAGE_KEY);state=defaultState();persist();closeModal();render();}); });
     $('#clearChats')?.addEventListener('click',()=>{ showModal('Clear chat history?',`<p>All conversations saved in this browser will be deleted.</p>`,`<button class="secondary-btn" data-modal-close>Cancel</button><button class="danger-btn" id="confirmClearChats">Clear history</button>`); $('#confirmClearChats').addEventListener('click',()=>{state.chats=[];state.activeChatId=null;persist();closeModal();render();}); });
