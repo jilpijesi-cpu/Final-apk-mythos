@@ -246,12 +246,14 @@
         body: JSON.stringify(fetchBody)
       })
       .then(res => {
+        console.log('API Response Status:', res.status);
         if (!res.ok) {
           return res.json().then(err => { throw new Error(err.error?.message || err.message || `API error ${res.status}`); }).catch(() => { throw new Error(`API error ${res.status}`); });
         }
         return res.json();
       })
       .then(data => {
+        console.log('API Response Data:', data);
         let replyText = 'No response from API.';
         if (provider.type === 'anthropic') {
           replyText = data.content?.[0]?.text || 'No response from API.';
@@ -265,6 +267,7 @@
         active.updatedAt = Date.now(); persist(); render();
       })
       .catch(err => {
+        console.error('API Error:', err);
         const active = getActiveChat(); if (!active || active.id !== chat.id) return;
         active.messages.push({role:'assistant', text:`**API Error (${provider.name}):** ${err.message}\n\nPlease check your API key in Settings.`, createdAt:Date.now()});
         active.updatedAt = Date.now(); persist(); render();
