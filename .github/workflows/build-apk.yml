@@ -32,7 +32,7 @@ jobs:
           const fs = require('fs');
           const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
           pkg.devDependencies = pkg.devDependencies || {};
-          pkg.devDependencies['babel-preset-expo'] = '57.0.17';
+          pkg.devDependencies['@babel/plugin-transform-react-jsx'] = '^7.20.0';
           pkg.devDependencies['@babel/core'] = '^7.20.0';
           pkg.devDependencies['react-native-css-interop'] = 'latest';
           fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2));
