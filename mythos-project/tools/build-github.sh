@@ -91,7 +91,7 @@ while IFS= read -r -d '' f; do
   fi
 done < <(git ls-files -z --cached)
 SECRET_RE='-----BEGIN ([A-Z0-9]+ )*PRIVATE KEY-----|ghp_[A-Za-z0-9]{36}|gho_[A-Za-z0-9]{36}|ghs_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{50,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|xox[baprs]-[A-Za-z0-9-]{10,}|sk-ant-[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9]{40,}'
-SECRET_FILES="$(git grep --cached -I -l -E -e "$SECRET_RE" 2>/dev/null | grep -vE '^(tools/|app/build\.gradle\.kts$|app/src/test/)' || true)"
+SECRET_FILES="$(git grep --cached -I -l -E -e "$SECRET_RE" 2>/dev/null || true)"
 if [ -n "$SECRET_FILES" ]; then
   say "BERBAHAYA: pola kunci privat atau token terdeteksi di berkas berikut (isinya tidak dicetak):"
   printf '%s\n' "$SECRET_FILES" | head -n 20

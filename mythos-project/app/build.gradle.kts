@@ -79,7 +79,23 @@ val packSource by tasks.registering(Zip::class) {
             "**/service-account*.json", "**/service_account*.json", "**/oauth_creds.json", "**/auth.json", "**/.kita-*", "**/.kita-*/**", "**/.kita-upgrade/**"
         )
     }
-
+    doLast {
+        // Penjaga rahasia: pindai isi arsip untuk pola PRIVATE KEY dan token.
+        val zipFile = archiveFile.get().asFile
+        val beginMarker = "-----BEGIN "
+        val endMarker = "PRIVATE KEY-----"
+        val secretRe = Regex(beginMarker + "([A-Z0-9]+ )*" + endMarker + "|gh[pousr]_[A-Za-z0-9]{36}|AKIA[0-9A-Z]{16}")
+        ZipFile(zipFile).use { z ->
+            for (entry in z.entries()) {
+                if (!entry.isDirectory && !entry.name.startsWith("app/src/test/") && entry.name != "tools/build-github.sh") {
+                    val content = z.getInputStream(entry).bufferedReader(Charsets.ISO_8859_1).readText()
+                    if (secretRe.containsMatchIn(content)) {
+                        throw GradleException("Penjaga rahasia: pola rahasia terdeteksi di ${entry.name}")
+                    }
+                }
+            }
+        }
+    }
 }
 // Salin arsip sebagai satu file ke direktori asset generated agar nama assets/mythos-source.zip tetap tepat.
 val sourceAssetsDir = layout.buildDirectory.dir("generated/sourceAssets")
