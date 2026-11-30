@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Keylogger Demo</string>
+    <string name="accessibility_service_description">Demo Keylogger / Input Monitor Service untuk tujuan edukasi dan pengujian aksesibilitas.</string>
+</resources>
