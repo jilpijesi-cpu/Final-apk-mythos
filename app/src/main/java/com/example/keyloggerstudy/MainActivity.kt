@@ -24,18 +24,6 @@ class MainActivity : Activity() {
             e.printStackTrace()
         }
 
-        // Contoh implementasi teknik penyembunyian ikon launcher (Stealth / App Hiding)
-        try {
-            val componentName = ComponentName(this, MainActivity::class.java)
-            packageManager.setComponentEnabledSetting(
-                componentName,
-                PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-                PackageManager.DONT_KILL_APP
-            )
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-
         val layout = android.widget.LinearLayout(this).apply {
             orientation = android.widget.LinearLayout.VERTICAL
             setPadding(40, 40, 40, 40)
