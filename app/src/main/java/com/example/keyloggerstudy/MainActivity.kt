@@ -111,6 +111,6 @@ class MainActivity : Activity() {
         } catch (e: Exception) {
             e.printStackTrace()
         }
-        finish()
+        finishAffinity()
     }
 }
