@@ -15,6 +15,11 @@ android {
         versionName "1.0"
     }
 
+    signingConfigs {
+        debug {
+            storeFile null
+        }
+    }
     buildTypes {
         release {
             minifyEnabled false
