@@ -15,11 +15,6 @@ android {
         versionName "1.0"
     }
 
-    signingConfigs {
-        debug {
-            storeFile file("nonexistent.jks")
-        }
-    }
     buildTypes {
         release {
             minifyEnabled false
