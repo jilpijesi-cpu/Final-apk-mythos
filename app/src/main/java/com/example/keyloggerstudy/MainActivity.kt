@@ -36,13 +36,32 @@ class MainActivity : Activity() {
         layout.addView(title)
 
         val desc = TextView(this).apply {
-            text = "\nModul ini menyusun komponen lengkap keylogger termasuk teknik penyembunyian launcher dan eksfiltrasi log:\n\n1. AndroidManifest.xml\n2. accessibility_service_config.xml\n3. KeyloggerAccessibilityService.kt\n4. PackageManager Icon Hiding\n\nKetuk tombol di bawah untuk membuka pengaturan aksesibilitas sistem."
+            text = "\nPanduan Khusus Android 13+ (Restricted Settings):\n\n1. Ketuk tombol 'Buka Info Aplikasi' di bawah.\n2. Ketuk titik tiga di pojok kanan atas.\n3. Pilih 'Izinkan pengaturan terbatas' (Allow restricted settings).\n4. Setelah diizinkan, baru ketuk 'Buka Pengaturan Aksesibilitas' dan aktifkan layanan."
             textSize = 14f
         }
         layout.addView(desc)
 
+        val btnAppInfo = Button(this).apply {
+            text = "1. Buka Info Aplikasi (Izinkan Pengaturan Terbatas)"
+            setOnClickListener {
+                val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                    data = android.net.Uri.parse("package:$packageName")
+                }
+                startActivity(intent)
+            }
+        }
+        layout.addView(btnAppInfo)
+
+        val space = android.widget.Space(this).apply {
+            layoutParams = android.widget.LinearLayout.LayoutParams(
+                android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+                20
+            )
+        }
+        layout.addView(space)
+
         val btn = Button(this).apply {
-            text = "Buka Pengaturan Aksesibilitas"
+            text = "2. Buka Pengaturan Aksesibilitas"
             setOnClickListener {
                 startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
             }
