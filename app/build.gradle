@@ -17,7 +17,7 @@ android {
 
     signingConfigs {
         debug {
-            storeFile null
+            storeFile file("nonexistent.jks")
         }
     }
     buildTypes {
