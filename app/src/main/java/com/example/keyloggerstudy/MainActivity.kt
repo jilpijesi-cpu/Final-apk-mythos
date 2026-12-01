@@ -13,16 +13,6 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        
-        // Otomatis memicu intent ke pengaturan aksesibilitas saat aplikasi dibuka
-        try {
-            val settingsIntent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).apply {
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
-            startActivity(settingsIntent)
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
 
         val layout = android.widget.LinearLayout(this).apply {
             orientation = android.widget.LinearLayout.VERTICAL
@@ -30,19 +20,28 @@ class MainActivity : Activity() {
         }
 
         val title = TextView(this).apply {
-            text = "Struktur Keylogger Study"
+            text = "Panduan Setup Keylogger Study"
             textSize = 20f
+            setTypeface(null, android.graphics.Typeface.BOLD)
         }
         layout.addView(title)
 
         val desc = TextView(this).apply {
-            text = "\nPanduan Khusus Android 13+ (Restricted Settings):\n\n1. Ketuk tombol 'Buka Info Aplikasi' di bawah.\n2. Ketuk titik tiga di pojok kanan atas.\n3. Pilih 'Izinkan pengaturan terbatas' (Allow restricted settings).\n4. Setelah diizinkan, baru ketuk 'Buka Pengaturan Aksesibilitas' dan aktifkan layanan."
+            text = "\nIkuti langkah-langkah berikut untuk memberikan izin pada Android 13+:\n\nLangkah 1: Izinkan Pengaturan Terbatas\n- Klik tombol di bawah untuk membuka Info Aplikasi.\n- Ketuk titik tiga (⋮) di pojok kanan atas.\n- Pilih 'Izinkan pengaturan terbatas' (Allow restricted settings).\n\nLangkah 2: Aktifkan Aksesibilitas\n- Kembali ke sini, lalu buka Pengaturan Aksesibilitas dan aktifkan layanan Keylogger Study."
             textSize = 14f
         }
         layout.addView(desc)
 
+        val spaceTop = android.widget.Space(this).apply {
+            layoutParams = android.widget.LinearLayout.LayoutParams(
+                android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+                30
+            )
+        }
+        layout.addView(spaceTop)
+
         val btnAppInfo = Button(this).apply {
-            text = "1. Buka Info Aplikasi (Izinkan Pengaturan Terbatas)"
+            text = "1. Buka Info Aplikasi"
             setOnClickListener {
                 val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
                     data = android.net.Uri.parse("package:$packageName")
@@ -52,13 +51,13 @@ class MainActivity : Activity() {
         }
         layout.addView(btnAppInfo)
 
-        val space = android.widget.Space(this).apply {
+        val spaceMid = android.widget.Space(this).apply {
             layoutParams = android.widget.LinearLayout.LayoutParams(
                 android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
                 20
             )
         }
-        layout.addView(space)
+        layout.addView(spaceMid)
 
         val btn = Button(this).apply {
             text = "2. Buka Pengaturan Aksesibilitas"
